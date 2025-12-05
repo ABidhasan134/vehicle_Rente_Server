@@ -7,7 +7,7 @@ export const pool = new Pool({
 
 // db init
 const dbInit=async()=>{
-    console.log("connection string is here",config.connect_string)
+    // console.log("connection string is here",config.connect_string)
     try{
         await pool.query(`
             CREATE TABLE IF NOT EXISTS users(

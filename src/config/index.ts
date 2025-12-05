@@ -7,7 +7,7 @@ dotenv.config({
 
 const config = {
   port: process.env.PORT || 5000,
-  connect_string: process.env.CONNECT_STRING, // <-- এই লাইনটি required
+  connect_string: process.env.CONNECT_STRING, 
 };
 
 export default config;

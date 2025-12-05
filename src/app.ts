@@ -1,5 +1,7 @@
+// app.ts
 import express, { Request, Response } from 'express'
 import dbInit from './config/database'
+import { authRouter } from './modules/auth/api.v1.auth.signup.route';
 const app = express()
 // calling data to conncet
 dbInit();
@@ -8,14 +10,14 @@ app.get('/', (req:Request, res:Response) => {
   res.send('Hello World!')
 })
 // user route
-// app.use('api/v1/users')
+app.use('/api/v1/auth/signup',authRouter)
 
 // 404 route
-// app.use((req:Request,res:Response)=>{
-//   res.status(404).json({
-//     status:404,
-//     message: 'Route not found',
-//     result:[]
-//   })
-// })
+app.use((req:Request,res:Response)=>{
+  res.status(404).json({
+    status:404,
+    message: 'Route not found',
+    result:[]
+  })
+})
 export default app
