@@ -3,6 +3,8 @@ import express, { Request, Response } from 'express'
 import dbInit from './config/database'
 import { authRouter } from './modules/auth/api.v1.auth.signup.route';
 const app = express()
+
+app.use(express.json())
 // calling data to conncet
 dbInit();
 // genarel route
