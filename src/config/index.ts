@@ -1,8 +1,13 @@
-import dotenv from 'dotenv'
-import path from 'path'
-dotenv.config({path:path.join(process.cwd())});
+import dotenv from "dotenv";
+import path from "path";
 
-const config={
-    port: 5000,
-}
-export default config
+dotenv.config({
+  path: path.join(process.cwd(), ".env"),
+});
+
+const config = {
+  port: process.env.PORT || 5000,
+  connect_string: process.env.CONNECT_STRING, // <-- এই লাইনটি required
+};
+
+export default config;
