@@ -6,11 +6,11 @@ const createUser=async(req:Request,res:Response)=>{
     try{
         console.log("user route hit");
         const result=await authService.createUser(req.body)
-        res.status(200).json({message:"user Created"})
+        res.status(200).json({success:true,message:"user Created",result:result})
     }
     catch(error:any){
         console.log("error to create user from contoller",error.message)
-        res.status(500).json({message:'user not create conttoller', result:error.message})
+        res.status(500).json({success:false,message:'user not create conttoller', result:error.message})
     }
 }
 

@@ -14,7 +14,7 @@ const dbInit=async()=>{
             id SERIAL PRIMARY KEY,
             name VARCHAR(50) NOT NULL,
             email VARCHAR(50) UNIQUE NOT NULL,
-            password VARCHAR(200) CHECK (LENGTH(TRIM(name)) >= 3),
+            password VARCHAR(200) NOT NULL CHECK (LENGTH(password) >= 6),
             phone VARCHAR(50) NOT NULL,
             role VARCHAR(50) NOT NULL
             )
