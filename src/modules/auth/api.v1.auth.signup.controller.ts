@@ -6,6 +6,7 @@ const createUser=async(req:Request,res:Response)=>{
     try{
         console.log("user route hit");
         const result=await authService.createUser(req.body)
+        console.log("result from controller", result)
         res.status(200).json({success:true,message:"user Created",result:result})
     }
     catch(error:any){

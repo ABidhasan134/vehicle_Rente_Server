@@ -7,14 +7,15 @@ const createUser=async(payload: Record<string, unknown>)=>{
         return {status:403,message:'your password should be at lest 6 charecter'}
     }
     const hashedPassword=await bcrypt.hash(password as string,10);
-    const result= await pool.query(`
+    const result= await pool.query( `
         INSERT INTO users (name, email, password, phone, role)
         VALUES ($1, $2, $3, $4, $5)
-        RETURNING *
+        RETURNING id, name, email, phone, role
         `,
         [name, email, hashedPassword, phone, role])
     // console.log("hashed password",hashedPassword)
-    return result
+    // console.log("sended result",result.rows[0]);
+    return result.rows[0]
 }
 
 
