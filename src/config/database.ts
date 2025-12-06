@@ -1,15 +1,15 @@
-import {Pool} from 'pg'
-import config from '.'
+import { Pool } from "pg";
+import config from ".";
 // creating pool to connect db or db connector
 export const pool = new Pool({
-    connectionString: config.connect_string,
+  connectionString: config.connect_string,
 });
 
 // db init
-const dbInit=async()=>{
-    // console.log("connection string is here",config.connect_string)
-    try{
-        await pool.query(`
+const dbInit = async () => {
+  // console.log("connection string is here",config.connect_string)
+  try {
+    await pool.query(`
             CREATE TABLE IF NOT EXISTS users(
             id SERIAL PRIMARY KEY,
             name VARCHAR(50) NOT NULL,
@@ -18,13 +18,22 @@ const dbInit=async()=>{
             phone VARCHAR(50) NOT NULL,
             role VARCHAR(50) NOT NULL
             )
-            `)
-            console.log('Data base is connceted')
-    }
-    catch(error: any){
-        console.log('database error',error)
-    }
-}
+            `);
+    console.log("Data base is connceted");
+    await pool.query(`
+            CREATE TABLE IF NOT EXISTS Vehicles (
+            id SERIAL PRIMARY KEY,
+            vehicle_name VARCHAR(50) NOT NULL,
+            type VARCHAR(10) NOT NULL CHECK (type IN ('car', 'bike', 'van', 'SUV')),
+            registration_number VARCHAR(50) UNIQUE NOT NULL,
+            daily_rent_price NUMERIC(10, 2) NOT NULL CHECK (daily_rent_price > 0),
+            availability_status VARCHAR(10) NOT NULL CHECK (availability_status IN ('available', 'booked'))
+);
+            `);
+  } catch (error: any) {
+    console.log("database error", error);
+  }
+};
 
 // dbInit();
 export default dbInit;
