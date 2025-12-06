@@ -18,12 +18,12 @@ const auth = (...roles:string[]) => {
 
             const token = parts[1];
             const decoded=jwt.verify(token as string,config.seceret_token as string) as JwtPayload;
-            console.log("Token from auth middleware:", token);
+            // console.log("Token from auth middleware:", token);
             req.user=decoded
             if (roles.length && !roles.includes(decoded.role as string)) {
             return res.status(403).json({ message: "Unauthorized role" });
       }
-            console.log("decoded data",decoded)
+            // console.log("decoded data",decoded)
             next();
 
         } catch (error: any) {

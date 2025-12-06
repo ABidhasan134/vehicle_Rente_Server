@@ -5,4 +5,5 @@ import auth from '../../middleware/auth';
 const router= express.Router();
 
 router.get('/',auth('admin'),userController.getAllUser)
+router.get("/:id", auth("admin", "user"), userController.singleUserControl);
 export const userRouter=router;
