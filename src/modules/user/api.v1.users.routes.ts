@@ -6,4 +6,5 @@ const router= express.Router();
 
 router.get('/',auth('admin'),userController.getAllUser)
 router.get("/:id", auth("admin", "user"), userController.singleUserControl);
+router.delete("/:id", auth("admin"), userController.userDeleteControl);
 export const userRouter=router;

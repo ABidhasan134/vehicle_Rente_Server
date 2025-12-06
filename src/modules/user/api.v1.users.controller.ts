@@ -37,9 +37,38 @@ const singleUserControl = async (req: Request, res: Response) => {
         });
 
     } catch (error: any) {
-        res.status(500).json({ success: false, message: error.message });
+       return res.status(500).json({ success: false, message: error.message });
     }
 };
 
+const userDeleteControl=async(req:Request,res:Response)=>{
+    // console.log("hitting delete route")
+    try{
+        const id =req.params.id
+        const userInfo=req.user;
+        if(!userInfo || userInfo.role!=='admin'){
+            return res.status(403).json({
+                success: false,
+                message: 'Unauthorized: Only admin can delete users'
+            });
+        }
+        const result = await userService.deleteUser(id as string);
 
-export const userController={getAllUser,singleUserControl}
+        if (!result) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'User deleted successfully'
+        });
+    }
+    catch(error:any){
+        console.log("Error", error.message)
+        return res.status(500).json({ success: false, message: error.message });
+    }
+}
+
+export const userController={getAllUser,singleUserControl,userDeleteControl}
