@@ -3,5 +3,7 @@ import { vehicleController } from './api.v1.vehicles.controller';
 import auth from '../../middleware/auth';
 
 const router= express.Router();
-router.post('/',auth(),vehicleController.addVehicle)
+router.post('/',auth('admin'),vehicleController.addVehicle)
+router.get('/',vehicleController.allVehicles)
+router.get('/:id',vehicleController.singelVehicles)
 export const vehiclesRoutes=router;
