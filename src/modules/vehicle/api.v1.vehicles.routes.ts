@@ -6,5 +6,5 @@ const router= express.Router();
 router.post('/',auth('admin'),vehicleController.addVehicle)
 router.get('/',vehicleController.allVehicles)
 router.get('/:id',vehicleController.singelVehicles)
-router.delete('/:id',vehicleController.deleteVehicles)
+router.delete('/:id',auth('admin'),vehicleController.deleteVehicles)
 export const vehiclesRoutes=router;

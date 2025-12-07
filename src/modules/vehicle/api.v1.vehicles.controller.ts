@@ -44,7 +44,7 @@ const deleteVehicles = async (req: Request, res: Response) => {
     const id = req.params.id;
     const userInfo = req.user;
 
-    if (!userInfo || userInfo.role !== "admin") {
+    if (!userInfo || userInfo.role !=="admin") {
       return res.status(401).json({
         success: false,
         message: "Unauthorized",
