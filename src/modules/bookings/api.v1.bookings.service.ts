@@ -61,5 +61,42 @@ const getBookingsForUser = async (userId: number) => {
   return result.rows;
 };
 
+const getBookingById = async (id: number) => {
+  const result = await pool.query(
+    `SELECT * FROM bookings WHERE id=$1`,
+    [id]
+  );
+  return result.rows[0] || null;
+};
 
-export const bookingServices={createBooking,getBookingsForUser,getBookingForAdmin}
+const cancelBooking = async (bookingId: number, vehicleId: number) => {
+  const result = await pool.query(
+    `UPDATE bookings SET status='cancelled' WHERE id=$1 RETURNING *`,
+    [bookingId]
+  );
+
+  await pool.query(
+    `UPDATE vehicles SET availability_status='available' WHERE id=$1`,
+    [vehicleId]
+  );
+
+  return result.rows[0];
+};
+
+const returnBooking = async (bookingId: number, vehicleId: number) => {
+  const result = await pool.query(
+    `UPDATE bookings SET status='returned' WHERE id=$1 RETURNING *`,
+    [bookingId]
+  );
+
+  await pool.query(
+    `UPDATE vehicles SET availability_status='available' WHERE id=$1`,
+    [vehicleId]
+  );
+
+  return result.rows[0];
+};
+
+
+
+export const bookingServices={createBooking,getBookingsForUser,getBookingForAdmin,getBookingById,cancelBooking,returnBooking}

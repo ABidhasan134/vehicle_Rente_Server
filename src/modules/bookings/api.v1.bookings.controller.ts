@@ -62,4 +62,60 @@ const getUserByRole = async (req: Request, res: Response) => {
   }
 };
 
-export const bookingController = { createBookingControl, getUserByRole };
+const updateBooking = async (req: Request, res: Response) => {
+  try {
+    const bookingId = Number(req.params.bookingId);
+    const user = req.user;
+
+    if (!user) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const booking = await bookingServices.getBookingById(bookingId);
+    if (!booking) {
+      return res.status(404).json({ success: false, message: "Booking not found" });
+    }
+
+    // CUSTOMER 
+    if (user.role === "user") {
+      if (booking.customer_id !== user.id) {
+        return res.status(403).json({ success: false, message: "Forbidden" });
+      }
+
+      const currentDate = new Date();
+      const startDate = new Date(booking.rent_start_date);
+
+      if (currentDate >= startDate) {
+        return res.status(400).json({
+          success: false,
+          message: "Cannot cancel booking after rent start date"
+        });
+      }
+
+      const updated = await bookingServices.cancelBooking(bookingId, booking.vehicle_id);
+      return res.status(200).json({
+        success: true,
+        message: "Booking cancelled successfully",
+        result: updated
+      });
+    }
+
+    //ADMIN 
+    if (user.role === "admin") {
+      const updated = await bookingServices.returnBooking(bookingId, booking.vehicle_id);
+      return res.status(200).json({
+        success: true,
+        message: "Booking marked as returned",
+        result: updated
+      });
+    }
+
+    return res.status(403).json({ success: false, message: "Forbidden" });
+
+  } catch (error: any) {
+    console.log("Update booking error:", error.message);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+export const bookingController = { createBookingControl, getUserByRole,updateBooking };
