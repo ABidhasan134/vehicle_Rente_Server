@@ -39,5 +39,40 @@ const singelVehicles=async(req:Request,res:Response)=>{
         return res.status(500).json({success:false, message:'vehicles not get',result:error.message})
     }
 }
+const deleteVehicles = async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id;
+    const userInfo = req.user;
 
-export const vehicleController={addVehicle,allVehicles,singelVehicles}
+    if (!userInfo || userInfo.role !== "admin") {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const result = await vehiclesService.deleteSingleVehical(id as string);
+
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "Vehicle not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Vehicle deleted successfully",
+      deleted: result,
+    });
+
+  } catch (error: any) {
+    console.log("error from delete single vehicle", error.message);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const vehicleController={addVehicle,allVehicles,singelVehicles,deleteVehicles}

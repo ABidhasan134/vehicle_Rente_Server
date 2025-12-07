@@ -27,4 +27,13 @@ const getSingleVehical=async(id:string)=>{
     return result.rows[0] || null
 }
 
-export const vehiclesService={addVehicle,getingAllVehical,getSingleVehical}
+const deleteSingleVehical = async (id: string) => {
+  const result = await pool.query(
+    `DELETE FROM vehicles WHERE id = $1 RETURNING *`,
+    [Number(id)]
+  );
+  return result.rows[0] || null;
+};
+
+
+export const vehiclesService={addVehicle,getingAllVehical,getSingleVehical,deleteSingleVehical}
