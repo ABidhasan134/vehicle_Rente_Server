@@ -5,6 +5,7 @@ import { authRouter } from './modules/auth/api.v1.auth.signup.route';
 import { authlogInRouter } from './modules/auth/api.v1.auth.signin.route';
 import { userRouter } from './modules/user/api.v1.users.routes';
 import { vehiclesRoutes } from './modules/vehicle/api.v1.vehicles.routes';
+import { bookingRouter } from './modules/bookings/api.v1.bookings.routes';
 const app = express()
 
 app.use(express.json())
@@ -20,6 +21,8 @@ app.use('/api/v1/auth/signin',authlogInRouter)
 app.use('/api/v1/users',userRouter)
 // vehicle
 app.use('/api/v1/vehicles',vehiclesRoutes)
+// booking
+app.use('/api/v1/bookings',bookingRouter)
 
 // 404 route
 app.use((req:Request,res:Response)=>{
