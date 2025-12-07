@@ -31,7 +31,7 @@ const logInUser = async (payload: Record<string, unknown>) => {
     delete user.password;
 
     const token = jwt.sign(
-        { email: user.email, role: user.role },
+        { id:user.id,email: user.email, role: user.role },
         config.seceret_token as string,
         { expiresIn: '5min' }
     );

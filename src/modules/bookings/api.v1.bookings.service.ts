@@ -1,56 +1,65 @@
 import { pool } from "../../config/database";
 
 const createBooking = async (payload: any) => {
-    const { customer_id, vehicle_id, rent_start_date, rent_end_date } = payload;
+  const { customer_id, vehicle_id, rent_start_date, rent_end_date } = payload;
 
-    const vehicleRes = await pool.query(
-        `SELECT daily_rent_price, availability_status 
-         FROM vehicles 
-         WHERE id = $1`,
-        [vehicle_id]
-    );
+  // 1. Check vehicle exists
+  const vehicleRes = await pool.query(
+    `SELECT daily_rent_price FROM vehicles WHERE id = $1`,
+    [vehicle_id]
+  );
 
-    if (vehicleRes.rows.length === 0) {
-        return { success: false, message: "Vehicle not found" };
-    }
+  if (vehicleRes.rows.length === 0) {
+    return { success: false, message: "Vehicle not found" };
+  }
 
-    const vehicle = vehicleRes.rows[0];
+  // 2. Check overlapping bookings
+  const overlapping = await pool.query(
+    `SELECT * FROM bookings
+     WHERE vehicle_id = $1
+     AND status = 'active'
+     AND NOT ($2 > rent_end_date OR $3 < rent_start_date)`,
+    [vehicle_id, rent_start_date, rent_end_date]
+  );
 
-    if (vehicle.availability_status !== "available") {
-        return { success: false, message: "Vehicle is not available" };
-    }
+  if (overlapping.rows.length > 0) {
+    return { success: false, message: "Vehicle already booked in this date range" };
+  }
 
-    //  days
-    const start = new Date(rent_start_date);
-    const end = new Date(rent_end_date);
+  // 3. Calculate total days
+  const start = new Date(rent_start_date);
+  const end = new Date(rent_end_date);
+  const diffDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
 
-    if (end <= start) {
-        return { success: false, message: "End date must be after start date" };
-    }
+  const price = Number(vehicleRes.rows[0].daily_rent_price) * diffDays;
 
-    const diffDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  // 4. Create booking
+  const bookingRes = await pool.query(
+    `INSERT INTO bookings (
+        customer_id, vehicle_id, rent_start_date, rent_end_date, total_price, status
+     ) VALUES ($1, $2, $3, $4, $5, 'active')
+     RETURNING *`,
+    [customer_id, vehicle_id, rent_start_date, rent_end_date, price]
+  );
 
-    const total_price = Number(vehicle.daily_rent_price) * diffDays;
-
-    //  Insert booking
-    const bookingRes = await pool.query(
-        `INSERT INTO bookings (
-            customer_id, vehicle_id, rent_start_date, rent_end_date, total_price, status
-        ) VALUES ($1, $2, $3, $4, $5, 'active')
-        RETURNING *`,
-        [customer_id, vehicle_id, rent_start_date, rent_end_date, total_price]
-    );
-
-    // Update vehicle 
-    await pool.query(
-        `UPDATE vehicles SET availability_status = 'booked' WHERE id = $1`,
-        [vehicle_id]
-    );
-
-    return { success: true, booking: bookingRes.rows[0] };
+  return { success: true, booking: bookingRes.rows[0] };
 };
 
-const getBooking=async()=>{
 
+const getBookingForAdmin=async()=>{
+    const result= await pool.query(`
+        SELECT * FROM bookings `)
+    return result.rows || null
+    
 }
-export const bookingServices={createBooking,getBooking}
+const getBookingsForUser = async (userId: number) => {
+  const result = await pool.query(
+    `SELECT * FROM bookings WHERE customer_id = $1`,
+    [userId]
+  );
+  console.log('user boding finding',result,userId)
+  return result.rows;
+};
+
+
+export const bookingServices={createBooking,getBookingsForUser,getBookingForAdmin}
