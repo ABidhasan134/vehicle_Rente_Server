@@ -54,6 +54,39 @@ const deleteSingleVehical = async (id: string) => {
   return { success: true, data: result.rows[0] };
 };
 
+const updateVehicle = async (id: string, vehicleInfo: any) => {
+  const query = `
+    UPDATE vehicles 
+    SET 
+      vehicle_name = $1,
+      type = $2,
+      registration_number = $3,
+      daily_rent_price = $4,
+      availability_status = $5
+    WHERE id = $6
+    RETURNING *;
+  `;
+
+  const values = [
+    vehicleInfo.vehicle_name,
+    vehicleInfo.type,
+    vehicleInfo.registration_number,
+    vehicleInfo.daily_rent_price,
+    vehicleInfo.availability_status,
+    id
+  ];
+
+  const result = await pool.query(query, values);
+
+  // If no vehicle found
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  return result.rows[0]; // return updated vehicle
+};
 
 
-export const vehiclesService={addVehicle,getingAllVehical,getSingleVehical,deleteSingleVehical}
+
+
+export const vehiclesService={addVehicle,getingAllVehical,getSingleVehical,deleteSingleVehical,updateVehicle}
