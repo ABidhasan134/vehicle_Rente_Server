@@ -3,7 +3,7 @@ import { pool } from "../../config/database";
 const createBooking = async (payload: any) => {
   const { customer_id, vehicle_id, rent_start_date, rent_end_date } = payload;
 
-  // 1. Check vehicle exists
+  // Check vehicle exists
   const vehicleRes = await pool.query(
     `SELECT daily_rent_price FROM vehicles WHERE id = $1`,
     [vehicle_id]
@@ -13,7 +13,7 @@ const createBooking = async (payload: any) => {
     return { success: false, message: "Vehicle not found" };
   }
 
-  // 2. Check overlapping bookings
+  // Check overlapping bookings
   const overlapping = await pool.query(
     `SELECT * FROM bookings
      WHERE vehicle_id = $1
@@ -26,14 +26,14 @@ const createBooking = async (payload: any) => {
     return { success: false, message: "Vehicle already booked in this date range" };
   }
 
-  // 3. Calculate total days
+  // Calculate total days
   const start = new Date(rent_start_date);
   const end = new Date(rent_end_date);
   const diffDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
 
   const price = Number(vehicleRes.rows[0].daily_rent_price) * diffDays;
 
-  // 4. Create booking
+  // Create booking
   const bookingRes = await pool.query(
     `INSERT INTO bookings (
         customer_id, vehicle_id, rent_start_date, rent_end_date, total_price, status
@@ -57,7 +57,7 @@ const getBookingsForUser = async (userId: number) => {
     `SELECT * FROM bookings WHERE customer_id = $1`,
     [userId]
   );
-  console.log('user boding finding',result,userId)
+  // console.log('user boding finding',result,userId)
   return result.rows;
 };
 

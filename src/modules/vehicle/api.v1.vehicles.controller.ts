@@ -5,7 +5,7 @@ const addVehicle = async (req: Request, res: Response) => {
   try {
     const userInfo = req.user;
 
-    console.log("vehicle get hitt", userInfo);
+    // console.log("vehicle get hitt", userInfo);
     if (!userInfo || userInfo.role !== "admin") {
       return res.status(401).json({ success: false, message: "unarthorize" });
     }
@@ -15,7 +15,7 @@ const addVehicle = async (req: Request, res: Response) => {
       .json({
         success: true,
         message: "vahicle add successfuly",
-        result: result,
+        data: result,
       });
   } catch (error: any) {
     return res
@@ -31,16 +31,16 @@ const addVehicle = async (req: Request, res: Response) => {
 const allVehicles = async (req: Request, res: Response) => {
   try {
     const result = await vehiclesService.getingAllVehical();
-    console.log("hitting get vehicle", result);
+    // console.log("hitting get vehicle", result);
     return res
       .status(201)
       .json({
         success: true,
         message: "all vahicle get successfuly",
-        result: result,
+        data: result,
       });
   } catch (error: any) {
-    console.log("error from getting vehicle", error.message);
+    // console.log("error from getting vehicle", error.message);
     return res
       .status(500)
       .json({
@@ -62,7 +62,7 @@ const singelVehicles = async (req: Request, res: Response) => {
         result: result,
       });
   } catch (error: any) {
-    console.log("error from getting single vehicle", error.message);
+    // console.log("error from getting single vehicle", error.message);
     return res
       .status(500)
       .json({
@@ -73,7 +73,7 @@ const singelVehicles = async (req: Request, res: Response) => {
   }
 };
 const deleteVehicles = async (req: Request, res: Response) => {
-  console.log("delete booking hitting");
+  // console.log("delete booking hitting");
   try {
     const id = req.params.vehicleId;
     const userInfo = req.user;
@@ -109,7 +109,7 @@ const deleteVehicles = async (req: Request, res: Response) => {
       data: result.data,
     });
   } catch (error: any) {
-    console.log("Error deleting vehicle:", error.message);
+    // console.log("Error deleting vehicle:", error.message);
     return res.status(500).json({
       success: false,
       message: "Server error",
@@ -138,7 +138,7 @@ const updatedVehicles = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    console.log("Error deleting vehicle:", error.message);
+    // console.log("Error deleting vehicle:", error.message);
     return res.status(500).json({
       success: false,
       message: `Server error ${error.message}`,

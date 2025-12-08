@@ -15,7 +15,7 @@ const createBookingControl = async (req: Request, res: Response) => {
       result: result.booking,
     });
   } catch (error: any) {
-    console.log("Booking error:", error.message);
+    // console.log("Booking error:", error.message);
     return res.status(500).json({
       success: false,
       message: "Server error",
@@ -28,32 +28,32 @@ const getUserByRole = async (req: Request, res: Response) => {
   try {
     // const id = req.params.id;
     const user = req.user;
-    console.log("hitting in the booking controller",user) 
+    // console.log("hitting in the booking controller",user) 
 
     if (!user) {
       return res.status(403).json({ success: false, message: "Forbidden" });
     }
 
-    // ADMIN → CAN GET ALL BOOKINGS
+    // ADMIN  CAN GET ALL BOOKINGS
     if (user.role === "admin") {
       const result = await bookingServices.getBookingForAdmin();
       return res.status(200).json({
         success: true,
         message: "All bookings retrieved",
-        result
+        data:result
       });
     }
 
-    // USER → GET ONLY THEIR OWN BOOKINGS
+    // USER GET ONLY THEIR OWN BOOKINGS
     const result = await bookingServices.getBookingsForUser(user.id);
     return res.status(200).json({
       success: true,
       message: "User bookings retrieved",
-      result
+      data:result
     });
 
   } catch (error: any) {
-    console.log("Booking error:", error.message);
+    // console.log("Booking error:", error.message);
     return res.status(500).json({
       success: false,
       message: "Server error",
@@ -66,7 +66,7 @@ const updateBooking = async (req: Request, res: Response) => {
   try {
     const bookingId = Number(req.params.bookingId);
     const user = req.user;
-    console.log("booking hitting",bookingId,user)
+    // console.log("booking hitting",bookingId,user)
     if (!user) {
       return res.status(401).json({ success: false, message: "Unauthorized" });
     }
@@ -99,7 +99,6 @@ const updateBooking = async (req: Request, res: Response) => {
         result: updated
       });
     }
-
     //ADMIN 
    // ADMIN
 if (user.role === "admin") {
@@ -111,12 +110,10 @@ if (user.role === "admin") {
     data: updated
   });
 }
-
-
     return res.status(403).json({ success: false, message: "Forbidden" });
 
   } catch (error: any) {
-    console.log("Update booking error:", error.message);
+    // console.log("Update booking error:", error.message);
     return res.status(500).json({ success: false, message: "Server error" });
   }
 };

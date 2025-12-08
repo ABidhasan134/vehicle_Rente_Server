@@ -26,14 +26,31 @@ const getOneUser = async (email: string, role: string) => {
 };
 
 const deleteUser = async (id: string) => {
-    // need to find for active booking (leater)
-    const result = await pool.query(
-        `DELETE FROM users WHERE id = $1 RETURNING id`,
-        [id]
-    );
-    // console.log("deleted result",deleteUser);
 
-    return result.rowCount || null; 
+  // Check if user has active bookings
+  const activeBooking = await pool.query(
+    `SELECT id FROM bookings 
+     WHERE customer_id = $1 AND status != 'returned'
+     LIMIT 1`,
+    [id]
+  );
+
+  if (activeBooking.rows.length > 0) {
+    return { success:false,message: "active_booking" };
+  }
+
+  //Delete the user
+  const result = await pool.query(
+    `DELETE FROM users WHERE id = $1 RETURNING *`,
+    [id]
+  );
+
+  if (result.rows.length === 0) {
+    return { message: "not_found" };
+  }
+
+  return { message: "deleted", data: result.rows[0] };
 };
+
 
 export const userService = { getAllUser, getUserById, getOneUser,deleteUser };

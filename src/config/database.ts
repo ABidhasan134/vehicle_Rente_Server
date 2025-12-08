@@ -19,7 +19,7 @@ const dbInit = async () => {
             role VARCHAR(50) NOT NULL
             )
             `);
-    console.log("Data base is connceted");
+    // console.log("Data base is connceted");
     await pool.query(`
             CREATE TABLE IF NOT EXISTS Vehicles (
             id SERIAL PRIMARY KEY,
@@ -44,7 +44,8 @@ const dbInit = async () => {
 `);
 
   } catch (error: any) {
-    console.log("database error", error);
+    // console.log("database error", error);
+     throw new Error("Database initialization failed: ", error.message);
   }
 };
 

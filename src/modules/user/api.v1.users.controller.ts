@@ -5,10 +5,10 @@ import { userService } from "./api.v1.users.service";
 const getAllUser=async(req:Request,res:Response)=>{
     try{
         const result= await userService.getAllUser();
-        res.status(200).json({success:true, message:"sucessful",result:result})
+        res.status(200).json({success:true, message:"sucessful",data:result})
     }
     catch(error:any){
-        console.log("error from user controller", error?.message)
+        // console.log("error from user controller", error?.message)
         res.status(500).json({success:false,message:"your are not able to get all user",result:error?.message})
     }
 }
@@ -16,7 +16,7 @@ const singleUserControl = async (req: Request, res: Response) => {
     try {
         // decoded set data 
         const userInfo = req.user;
-        const id= req.params.id;
+        const id= req.params.userId;
         if(!userInfo){
             return res.status(401).json({success:true,message:'Unauthorized'})
         }
@@ -28,12 +28,12 @@ const singleUserControl = async (req: Request, res: Response) => {
             return res.status(200).json({ success: true,message:'Users retrieved successfully', result });
         }
 
-        // // Normal user 
+        // Normal user 
         const result = await userService.getOneUser(userInfo.email,userInfo.role);
         return res.status(200).json({
             success: true,
             message:'Users retrieved successfully',
-            result,
+            data:result,
         });
 
     } catch (error: any) {
@@ -41,34 +41,49 @@ const singleUserControl = async (req: Request, res: Response) => {
     }
 };
 
-const userDeleteControl=async(req:Request,res:Response)=>{
-    // console.log("hitting delete route")
-    try{
-        const id =req.params.id
-        const userInfo=req.user;
-        if(!userInfo || userInfo.role!=='admin'){
-            return res.status(403).json({
-                success: false,
-                message: 'Unauthorized: Only admin can delete users'
-            });
-        }
-        const result = await userService.deleteUser(id as string);
+const deleteUserController = async (req: Request, res: Response) => {
+  try {
+    const userId = req.params.userId;
+    const user = req.user;
 
-        if (!result) {
-            return res.status(404).json({
-                success: false,
-                message: 'User not found'
-            });
-        }
-        return res.status(200).json({
-            success: true,
-            message: 'User deleted successfully'
-        });
+    // Only admin can delete users
+    if (!user || user.role !== "admin") {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
     }
-    catch(error:any){
-        console.log("Error", error.message)
-        return res.status(500).json({ success: false, message: error.message });
-    }
-}
 
-export const userController={getAllUser,singleUserControl,userDeleteControl}
+    const result = await userService.deleteUser(userId as string);
+
+    if (result.message === "not_found") {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (result.message === "active_booking") {
+      return res.status(400).json({
+        success: false,
+        message: "Cannot delete user: Active bookings exist",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User deleted successfully",
+      data: result.data,
+    });
+
+  } catch (error: any) {
+    // console.log("Delete user error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+
+export const userController={getAllUser,singleUserControl,deleteUserController}

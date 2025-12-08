@@ -21,5 +21,5 @@ cron.schedule("0 * * * *", async () => {
   `);
 });
 app.listen(config.port, () => {
-  console.log(`vahicle listening on port ${config.port}`)
+  // console.log(`vahicle listening on port ${config.port}`)
 })

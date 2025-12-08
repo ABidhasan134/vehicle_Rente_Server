@@ -5,6 +5,6 @@ import auth from '../../middleware/auth';
 const router= express.Router();
 
 router.get('/',auth('admin'),userController.getAllUser)
-router.get("/:id", auth("admin", "user"), userController.singleUserControl);
-router.delete("/:id", auth("admin"), userController.userDeleteControl);
+router.get("/:userId", auth("admin", "user"), userController.singleUserControl);
+router.delete("/:userId", auth("admin"), userController.deleteUserController);
 export const userRouter=router;
