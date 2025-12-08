@@ -66,7 +66,7 @@ const updateBooking = async (req: Request, res: Response) => {
   try {
     const bookingId = Number(req.params.bookingId);
     const user = req.user;
-
+    console.log("booking hitting",bookingId,user)
     if (!user) {
       return res.status(401).json({ success: false, message: "Unauthorized" });
     }
@@ -101,14 +101,17 @@ const updateBooking = async (req: Request, res: Response) => {
     }
 
     //ADMIN 
-    if (user.role === "admin") {
-      const updated = await bookingServices.returnBooking(bookingId, booking.vehicle_id);
-      return res.status(200).json({
-        success: true,
-        message: "Booking marked as returned",
-        result: updated
-      });
-    }
+   // ADMIN
+if (user.role === "admin") {
+  const updated = await bookingServices.returnBooking(bookingId, booking.vehicle_id);
+
+  return res.status(200).json({
+    success: true,
+    message: "Booking marked as returned. Vehicle is now available",
+    data: updated
+  });
+}
+
 
     return res.status(403).json({ success: false, message: "Forbidden" });
 

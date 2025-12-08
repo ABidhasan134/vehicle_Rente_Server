@@ -30,7 +30,7 @@ const allVehicles=async(req:Request,res:Response)=>{
 }
 const singelVehicles=async(req:Request,res:Response)=>{
     try{
-        const id =req.params.id;
+        const id =req.params.vehicleId;
         const result=await vehiclesService.getSingleVehical(id as string)
     return res.status(200).json({success:true,message:"single vahicle get successfuly",result:result})
     }
@@ -40,11 +40,12 @@ const singelVehicles=async(req:Request,res:Response)=>{
     }
 }
 const deleteVehicles = async (req: Request, res: Response) => {
+  console.log('delete booking hitting');
   try {
-    const id = req.params.id;
+    const id = req.params.vehicleId;
     const userInfo = req.user;
 
-    if (!userInfo || userInfo.role !=="admin") {
+    if (!userInfo || userInfo.role !== "admin") {
       return res.status(401).json({
         success: false,
         message: "Unauthorized",
@@ -53,26 +54,38 @@ const deleteVehicles = async (req: Request, res: Response) => {
 
     const result = await vehiclesService.deleteSingleVehical(id as string);
 
-    if (!result) {
+    // Vehicle does not exist
+    if (result.message === "not_found") {
       return res.status(404).json({
         success: false,
         message: "Vehicle not found",
       });
     }
 
+    // Vehicle has active bookings
+    if (result.message === "active_booking") {
+      return res.status(400).json({
+        success: false,
+        message: "Cannot delete vehicle: Active bookings exist",
+      });
+    }
+
     return res.status(200).json({
       success: true,
       message: "Vehicle deleted successfully",
-      deleted: result,
+      data: result.data,
     });
 
   } catch (error: any) {
-    console.log("error from delete single vehicle", error.message);
+    console.log("Error deleting vehicle:", error.message);
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Server error",
     });
   }
 };
+
+
+
 
 export const vehicleController={addVehicle,allVehicles,singelVehicles,deleteVehicles}

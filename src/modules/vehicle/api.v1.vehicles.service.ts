@@ -28,12 +28,32 @@ const getSingleVehical=async(id:string)=>{
 }
 
 const deleteSingleVehical = async (id: string) => {
+  const vehicleId = Number(id);
+
+  //  Check if this vehicle has active bookings
+  const bookingCheck = await pool.query(
+    `SELECT * FROM bookings 
+     WHERE vehicle_id = $1 AND status = 'active'`,
+    [vehicleId]
+  );
+
+  if (bookingCheck.rows.length > 0) {
+    return { success: false, message: "active_booking" };
+  }
+
+  //  No active bookings → safe to delete
   const result = await pool.query(
     `DELETE FROM vehicles WHERE id = $1 RETURNING *`,
-    [Number(id)]
+    [vehicleId]
   );
-  return result.rows[0] || null;
+
+  if (result.rows.length === 0) {
+    return { success: false, message: "not_found" };
+  }
+
+  return { success: true, data: result.rows[0] };
 };
+
 
 
 export const vehiclesService={addVehicle,getingAllVehical,getSingleVehical,deleteSingleVehical}
